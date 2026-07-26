@@ -9,10 +9,11 @@ Um widget de vocabulário elegante para Android, desenvolvido com **Jetpack Comp
 - **Design:** Interface limpa e minimalista inspirada em post-its.
 - **Curadoria:** Conteúdo em italiano curado e estruturado.
 
-## 📸 Screenshots
-| Widget em Ação |
-| :--- |
-| ![Widget em Inglês](screenshots/screenshot_en.png) |
+## 📸 Preview
+
+<p align="center">
+  <img src="screenshots/Captura de ecrã 2026-07-26 180347.png" alt="Widget em funcionamento" width="300">
+</p>
 
 ## 🛠 Como rodar
 1. Clone este repositório.
