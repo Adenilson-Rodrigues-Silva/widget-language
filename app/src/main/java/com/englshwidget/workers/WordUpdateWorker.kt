@@ -35,18 +35,23 @@ class WordUpdateWorker(
 
                 if (apiData != null) {
                     val meaning = apiData.meanings.firstOrNull()
-                    val def = meaning?.definitions?.firstOrNull()
+                    // Pega até duas definições com seus respectivos exemplos
+                    val defs = meaning?.definitions?.take(2)
                     
-                applicationContext.dataStore.edit { p ->
-                    p[WORD_KEY] = apiData.word + "*" // Indicador de API
-                    p[PHONETIC_KEY] = apiData.phonetics.firstOrNull { !it.text.isNullOrBlank() }?.text ?: ""
-                    p[POS_KEY] = meaning?.partOfSpeech ?: ""
-                    p[DEFINITION_KEY] = "${def?.definition ?: ""}${if (!def?.example.isNullOrBlank()) "\nEx: ${def.example}" else ""}"
+                    val formattedContent = defs?.joinToString("\n\n") { def ->
+                        "DEFINITION: ${def.definition}${if (!def.example.isNullOrBlank()) "\nEXAMPLE: ${def.example.trim().removeSuffix(".") + "."}" else ""}"
+                    } ?: "Sem definição"
+                    
+                    applicationContext.dataStore.edit { p ->
+                        p[WORD_KEY] = apiData.word + "*" // Indicador de API
+                        p[PHONETIC_KEY] = apiData.phonetics.firstOrNull { !it.text.isNullOrBlank() }?.text ?: ""
+                        p[POS_KEY] = meaning?.partOfSpeech ?: ""
+                        p[DEFINITION_KEY] = formattedContent
+                    }
+                } else {
+                    // Fallback para local
+                    performLocalUpdate("english.json")
                 }
-            } else {
-                // Fallback para local
-                performLocalUpdate("english.json")
-            }
             } else {
                 performLocalUpdate("italian.json")
             }

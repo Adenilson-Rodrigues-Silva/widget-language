@@ -204,10 +204,11 @@
   },
   {
     "palavra": "no",
-    "classe_gramatical": "adjetivo",
-    "pronuncia": "/nˈoʊ/",
-    "significado_ingles": "quantifier",
-    "exemplo": ""
+    "classe_gramatical": "determinante",
+    "pronuncia": "/noʊ/",
+    "significado_portugues": "não, nenhum, nenhuma",
+    "exemplo": "I have no money."
+
   },
   {
     "palavra": "there",
@@ -275,16 +276,18 @@
   {
     "palavra": "now",
     "classe_gramatical": "advérbio",
-    "pronuncia": "/nˈaʊ/",
-    "significado_ingles": "in these times",
-    "exemplo": "it is solely by their language that the upper classes nowadays are distinguished- Nancy Mitford"
+    "pronuncia": "/naʊ/",
+    "significado_portugues": "agora",
+    "exemplo": "I need to leave now."
+
   },
   {
     "palavra": "other",
     "classe_gramatical": "adjetivo",
-    "pronuncia": "/ˈʌðɜr/",
-    "significado_ingles": "very unusual",
-    "exemplo": ""
+    "pronuncia": "/ˈʌðər/",
+    "significado_portugues": "outro, outra",
+    "exemplo": "I'll ask the other teacher."
+
   },
   {
     "palavra": "good",

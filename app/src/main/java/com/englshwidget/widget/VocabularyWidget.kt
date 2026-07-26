@@ -20,10 +20,10 @@ class VocabularyWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val prefs = try { context.dataStore.data.first() } catch (e: Exception) { null }
         
-        val word = prefs?.get(WordUpdateWorker.WORD_KEY) ?: "Toque para abrir"
+        val word = prefs?.get(WordUpdateWorker.WORD_KEY) ?: "Configure no app"
         val phonetic = prefs?.get(WordUpdateWorker.PHONETIC_KEY) ?: ""
         val pos = prefs?.get(WordUpdateWorker.POS_KEY) ?: ""
-        val def = prefs?.get(WordUpdateWorker.DEFINITION_KEY) ?: "Abra o app para configurar"
+        val def = prefs?.get(WordUpdateWorker.DEFINITION_KEY) ?: "Abra o app"
 
         provideContent {
             Box(modifier = GlanceModifier.fillMaxSize()) {
@@ -37,22 +37,19 @@ class VocabularyWidget : GlanceAppWidget() {
                 Column(
                     modifier = GlanceModifier.fillMaxSize().padding(16.dp)
                 ) {
-                    Text(text = word, style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold))
-                    Text(text = phonetic, style = TextStyle(fontSize = 16.sp))
-                    Text(text = "($pos)", style = TextStyle(fontSize = 14.sp))
+                    Text(text = word, style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold))
+                    Text(text = phonetic, style = TextStyle(fontSize = 14.sp))
+                    Text(text = "($pos)", style = TextStyle(fontSize = 12.sp))
                     Spacer(modifier = GlanceModifier.height(8.dp))
                     
-                    // Lógica para separar Significado de Exemplo e aplicar negrito
-                    val lines = def.split("\n")
-                    Text(
-                        text = lines.getOrNull(0) ?: def,
-                        style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    )
-                    if (lines.size > 1) {
+                    // Renderiza as definições e exemplos com os rótulos corretos
+                    val definitionBlocks = def.split("\n\n")
+                    definitionBlocks.forEach { block ->
                         Text(
-                            text = lines[1],
-                            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Normal)
+                            text = block,
+                            style = TextStyle(fontSize = 13.sp)
                         )
+                        Spacer(modifier = GlanceModifier.height(4.dp))
                     }
                     
                     Spacer(modifier = GlanceModifier.defaultWeight())
