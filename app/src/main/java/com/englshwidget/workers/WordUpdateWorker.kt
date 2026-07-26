@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.datastore.preferences.core.edit
-import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.englshwidget.data.PreferencesManager
@@ -22,45 +21,59 @@ class WordUpdateWorker(
 ) : CoroutineWorker(context, workerParams) {
 
     override suspend fun doWork(): Result {
-        // Recebe o idioma do inputData ou lê do DataStore
-        val lang = inputData.getString("lang") ?: applicationContext.dataStore.data.first()[PreferencesManager.LANGUAGE_KEY] ?: "en"
-        val fileName = if (lang == "it") "italian.json" else "english.json"
+        val prefs = applicationContext.dataStore.data.first()
+        val lang = inputData.getString("lang") ?: prefs[PreferencesManager.LANGUAGE_KEY] ?: "en"
 
         return try {
-            val jsonString = applicationContext.assets.open(fileName).bufferedReader().use { it.readText() }
-            val words = Json { ignoreUnknownKeys = true }.decodeFromString<List<WordEntry>>(jsonString)
-            val wordEntry = words.random()
+            if (lang == "en") {
+                // Tenta buscar da API
+                val localWords = Json { ignoreUnknownKeys = true }.decodeFromString<List<WordEntry>>(
+                    applicationContext.assets.open("english.json").bufferedReader().use { it.readText() }
+                )
+                val targetWord = localWords.random().palavra
+                val apiData = DictionaryClient.fetchWord(targetWord)
 
-            val significadoFinal = wordEntry.significadoPT ?: wordEntry.significadoEN ?: "Sem definição"
-
-            applicationContext.dataStore.edit { prefs ->
-                prefs[WORD_KEY] = wordEntry.palavra
-                prefs[PHONETIC_KEY] = wordEntry.pronuncia
-                prefs[POS_KEY] = wordEntry.classe_gramatical
-                prefs[DEFINITION_KEY] = "$significadoFinal\nEx: ${wordEntry.exemplo}"
+                if (apiData != null) {
+                    val meaning = apiData.meanings.firstOrNull()
+                    val def = meaning?.definitions?.firstOrNull()
+                    
+                applicationContext.dataStore.edit { p ->
+                    p[WORD_KEY] = apiData.word + "*" // Indicador de API
+                    p[PHONETIC_KEY] = apiData.phonetics.firstOrNull { !it.text.isNullOrBlank() }?.text ?: ""
+                    p[POS_KEY] = meaning?.partOfSpeech ?: ""
+                    p[DEFINITION_KEY] = "${def?.definition ?: ""}${if (!def?.example.isNullOrBlank()) "\nEx: ${def.example}" else ""}"
+                }
+            } else {
+                // Fallback para local
+                performLocalUpdate("english.json")
+            }
+            } else {
+                performLocalUpdate("italian.json")
             }
 
-            // Força a atualização de todos os widgets ativos individualmente
+            // Força atualização
             val manager = androidx.glance.appwidget.GlanceAppWidgetManager(applicationContext)
             val glanceIds = manager.getGlanceIds(VocabularyWidget::class.java)
-            glanceIds.forEach { id ->
-                VocabularyWidget().update(applicationContext, id)
-            }
-            
-            // Força o sistema de widgets a redesenhar
-            val ids = AppWidgetManager.getInstance(applicationContext)
-                .getAppWidgetIds(ComponentName(applicationContext, VocabularyWidgetReceiver::class.java))
-            
-            val intent = Intent(applicationContext, VocabularyWidgetReceiver::class.java).apply {
-                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
-            }
-            applicationContext.sendBroadcast(intent)
+            glanceIds.forEach { id -> VocabularyWidget().update(applicationContext, id) }
             
             Result.success()
         } catch (e: Exception) {
             Log.e("VocabularyApp", "Erro: ${e.message}")
             Result.failure()
+        }
+    }
+
+    private suspend fun performLocalUpdate(fileName: String) {
+        val jsonString = applicationContext.assets.open(fileName).bufferedReader().use { it.readText() }
+        val words = Json { ignoreUnknownKeys = true }.decodeFromString<List<WordEntry>>(jsonString)
+        val wordEntry = words.random()
+        val significadoFinal = wordEntry.significadoPT ?: wordEntry.significadoEN ?: "Sem definição"
+
+        applicationContext.dataStore.edit { prefs ->
+            prefs[WORD_KEY] = wordEntry.palavra
+            prefs[PHONETIC_KEY] = wordEntry.pronuncia
+            prefs[POS_KEY] = wordEntry.classe_gramatical
+            prefs[DEFINITION_KEY] = "$significadoFinal\nEx: ${wordEntry.exemplo}"
         }
     }
 
