@@ -2,6 +2,11 @@
 
 Um widget de vocabulário elegante para Android, desenvolvido com **Jetpack Compose** e **Glance**, que permite aprender palavras em diferentes idiomas (Inglês e Italiano). O app utiliza uma abordagem híbrida, consumindo a **Free Dictionary API** para conteúdo em inglês e arquivos JSON locais para italiano.
 
+## 📝 Artigo
+Eu escrevi um artigo detalhando o processo de criação deste widget, os desafios técnicos com Jetpack Glance, WorkManager e a arquitetura híbrida de dados:
+
+👉 [Como criei um Widget de vocabulário inteligente para Android com Jetpack Glance](https://dev.to/adenilson_r_silva/como-criei-um-widget-de-vocabulario-inteligente-para-android-com-jetpack-glance-4ajc)
+
 ## 🚀 Funcionalidades
 - **Widget Dinâmico:** Atualização periódica na tela inicial.
 - **Sistema Híbrido:** Integração inteligente com API REST e fallback local (JSON).
