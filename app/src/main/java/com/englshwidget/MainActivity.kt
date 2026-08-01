@@ -1,11 +1,15 @@
 package com.englshwidget
 
+import android.Manifest
+import android.app.Activity
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
-import android.app.Activity
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -53,6 +57,21 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
     val activity = context as? Activity
     val application = context.applicationContext as android.app.Application
     
+    // Launcher para pedir permissão de notificação no Android 13+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (!isGranted) {
+            Toast.makeText(context, "Notificações desativadas", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    
     val viewModel: MainViewModel = viewModel(factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
@@ -97,12 +116,11 @@ fun ConfigurationScreen(modifier: Modifier = Modifier) {
         Button(onClick = { 
             viewModel.updateFrequency(selectedFreq)
             viewModel.updateLanguage(selectedLang)
-            
-            // Dispara a atualização e garante que o contexto seja passado corretamente
-            triggerUpdate(context, selectedLang)
-            
-            Toast.makeText(context, "Atualizando...", Toast.LENGTH_SHORT).show()
-            activity?.finish()
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                triggerUpdate(context, selectedLang)
+                Toast.makeText(context, "Atualizando...", Toast.LENGTH_SHORT).show()
+                activity?.finish()
+            }, 500)
         }) {
             Text("Salvar Configurações")
         }
